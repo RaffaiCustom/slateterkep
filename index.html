@@ -17,31 +17,67 @@
   #map{width:100%;height:100%;background:#6498cc}
   .leaflet-container{background:#6498cc;font-family:inherit}
 
-  /* Éles / pixel-pontos mód (alapértelmezett) */
+  /* Éles / pixel-pontos mód */
   .map-wrap.sharp .leaflet-image-layer,
   .map-wrap.sharp .leaflet-tile{
     image-rendering:pixelated;
     image-rendering:crisp-edges;
     image-rendering:-webkit-optimize-contrast;
   }
-  /* Simított mód */
   .map-wrap.smooth .leaflet-image-layer,
   .map-wrap.smooth .leaflet-tile{
     image-rendering:auto;
   }
 
-  .quick-tools{
-    position:absolute;left:14px;bottom:20px;z-index:800;
-    display:flex;flex-direction:column;gap:7px;
+  /* Animált betöltőképernyő */
+  #loaderOverlay{
+    position:fixed;inset:0;z-index:9999;
+    background:radial-gradient(circle at 50% 35%, #1c2e45 0%, #0d1520 75%);
+    display:flex;align-items:center;justify-content:center;
+    transition:opacity .45s ease, visibility .45s ease;
   }
-  .qbtn{
-    width:38px;height:38px;border-radius:9px;border:1px solid rgba(255,255,255,.18);
-    background:rgba(21,32,46,.92);color:#eef4fb;font-weight:700;cursor:pointer;
-    display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.35);font-size:15px;
-    backdrop-filter:blur(6px);transition:.15s transform,.15s background,.15s border-color;
+  #loaderOverlay.hidden{
+    opacity:0;visibility:hidden;pointer-events:none;
   }
-  .qbtn:hover{transform:translateY(-1px);border-color:var(--accent)}
-  .qbtn.active{background:var(--accent);color:#09131f;border-color:#8ac2ff}
+  .loader-card{
+    width:min(380px, 90vw);
+    background:rgba(21,32,46,.82);
+    border:1px solid rgba(77,163,255,.32);
+    border-radius:16px;
+    padding:28px 26px 24px;
+    text-align:center;
+    box-shadow:0 24px 60px rgba(0,0,0,.6), 0 0 40px rgba(77,163,255,.08);
+    backdrop-filter:blur(10px);
+  }
+  .loader-logo{
+    width:64px;height:64px;object-fit:contain;
+    border-radius:14px;background:#0d1520;border:1px solid #324c6b;padding:6px;
+    margin-bottom:14px;
+    animation:pulseLogo 1.6s ease-in-out infinite;
+  }
+  @keyframes pulseLogo{
+    0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(77,163,255,.35)}
+    50%{transform:scale(1.04);box-shadow:0 0 0 10px rgba(77,163,255,0)}
+  }
+  .loader-title{font-size:16px;font-weight:800;letter-spacing:.04em;margin-bottom:3px}
+  .loader-sub{font-size:11.5px;color:var(--muted);margin-bottom:18px}
+  .loader-bar-wrap{
+    width:100%;height:8px;border-radius:999px;
+    background:#0c141f;border:1px solid #263b54;overflow:hidden;margin-bottom:10px;
+  }
+  .loader-bar-fill{
+    height:100%;width:0%;
+    background:linear-gradient(90deg,#1d6fd6 0%,#4da3ff 55%,#7fd1ff 100%);
+    border-radius:999px;
+    transition:width .08s linear;
+    box-shadow:0 0 12px rgba(77,163,255,.65);
+  }
+  .loader-stats{
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:12px;font-weight:600;color:#d6e6f7;
+  }
+  .loader-pct{color:var(--accent);font-variant-numeric:tabular-nums;font-size:13px}
+  .loader-count{color:var(--muted);font-variant-numeric:tabular-nums;font-size:11.5px}
 
   aside{
     background:linear-gradient(180deg,#162231 0%,#111a26 100%);
@@ -70,24 +106,7 @@
   .radio-row input,.chk-row input{margin:0;accent-color:var(--accent);cursor:pointer}
   .dot{width:11px;height:11px;border-radius:3px;flex:none;border:1px solid rgba(255,255,255,.35)}
   .layers-scroll{overflow:auto;flex:1;padding:9px 13px}
-
-  .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-  .actions-wide{display:grid;grid-template-columns:1fr;gap:6px}
-  button.act{
-    background:var(--panel2);color:var(--text);border:1px solid var(--line);
-    border-radius:8px;padding:8px 9px;cursor:pointer;font-size:12px;font-weight:600;
-    transition:.15s border-color,.15s background;
-  }
-  button.act.primary{background:linear-gradient(180deg,#2579d4 0%,#175ca8 100%);border-color:#4da3ff;color:#fff}
-  button.act:hover{border-color:var(--accent)}
-  .hint{font-size:11px;color:var(--muted);margin-top:8px;display:flex;justify-content:space-between}
-
-  .badge{
-    position:absolute;top:14px;left:60px;z-index:800;
-    background:rgba(15,24,36,.95);border:1px solid #3c597d;border-radius:9px;
-    padding:7px 12px;font-size:12px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.35);
-  }
-  .badge.show{display:block}
+  .hint{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
 
   /* Popup kártya */
   .leaflet-popup-content-wrapper{
@@ -112,51 +131,35 @@
   .scpd-pop-note.empty{color:#7f96b3;font-style:italic}
   .scpd-pop-body{padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
   .scpd-pop-meta{font-size:11px;color:#8fa6c2}
-  .scpd-pop-btns{display:flex;gap:6px}
-  .scpd-pop-edit{
-    background:rgba(77,163,255,.16);color:#9ccaff;border:1px solid rgba(77,163,255,.35);
-    border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;
-  }
-  .scpd-pop-del{
-    background:rgba(255,77,77,.14);color:#ff9b9b;border:1px solid rgba(255,77,77,.35);
-    border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;
-  }
-  .scpd-pop-edit:hover{background:rgba(77,163,255,.28)}
-  .scpd-pop-del:hover{background:rgba(255,77,77,.28)}
-
-  /* Mentő / szerkesztő modál */
-  .modal-backdrop{
-    position:fixed;inset:0;background:rgba(6,11,18,.72);z-index:2000;
-    display:none;align-items:center;justify-content:center;padding:16px;
-  }
-  .modal-backdrop.open{display:flex}
-  .modal{
-    width:100%;max-width:410px;background:#15202e;border:1px solid #355070;
-    border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.6);overflow:hidden;
-  }
-  .modal-head{padding:13px 16px;border-bottom:1px solid var(--line);font-weight:800;font-size:14px}
-  .modal-body{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
-  .field label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:600}
-  .field input,.field select,.field textarea{
-    width:100%;background:#0e1722;color:var(--text);border:1px solid #2f4663;
-    border-radius:8px;padding:8px 10px;font:inherit;
-  }
-  .field textarea{min-height:84px;resize:vertical}
-  .modal-foot{
-    padding:11px 16px;border-top:1px solid var(--line);
-    display:flex;justify-content:flex-end;gap:8px;background:#111a26;
-  }
-
-  .viewer-only .editor-ui{display:none!important}
 </style>
 </head>
 <body>
+
+<!-- Animált betöltőképernyő -->
+<div id="loaderOverlay">
+  <div class="loader-card">
+    <img
+      class="loader-logo"
+      src="https://i.imgur.com/DGMWc2x.png"
+      alt="SlateCity Rendőrség"
+      referrerpolicy="no-referrer"
+      onerror="this.style.display='none'"
+    >
+    <div class="loader-title">SlateCity Rendőrség</div>
+    <div class="loader-sub" id="loaderSub">Térkép adatok szinkronizálása...</div>
+    <div class="loader-bar-wrap">
+      <div class="loader-bar-fill" id="loaderBar"></div>
+    </div>
+    <div class="loader-stats">
+      <span class="loader-pct" id="loaderPct">0%</span>
+      <span class="loader-count" id="loaderCount">0/0 betöltött elem</span>
+    </div>
+  </div>
+</div>
+
 <div class="app" id="appRoot">
   <div class="map-wrap sharp" id="mapWrap">
     <div id="map"></div>
-    <div class="badge" id="modeBadge"></div>
-    <div class="quick-tools editor-ui">
-    </div>
   </div>
 
   <aside>
@@ -172,7 +175,7 @@
         <div class="brand-title">SlateCity Rendőrség</div>
         <div class="brand-sub">Interaktív operatív térkép</div>
       </div>
-      <span class="pill" id="modePill">Nézői</span>
+      <span class="pill" id="modePill">NÉZŐI</span>
     </div>
 
     <div class="box">
@@ -185,39 +188,22 @@
     </div>
 
     <div class="layers-scroll" id="categoryList">
-      <div class="box-title">Amennyiben nem tölti be a jelölőket kattints egy "Kategóriára"</div>
+      <div class="box-title">Kategóriák / Jelölők</div>
     </div>
 
-<div class="modal-backdrop" id="itemModalBackdrop">
-  <div class="modal" role="dialog" aria-modal="true">
-    <div class="modal-head" id="itemModalTitle">Zóna / jelölés mentése</div>
-    <div class="modal-body">
-      <div class="field">
-        <label for="itemTitleInput">Megnevezés</label>
-        <input id="itemTitleInput" type="text" placeholder="Pl. Blueberry kereszteződés">
-      </div>
-      <div class="field">
-        <label for="itemCatSelect">Kategória</label>
-        <select id="itemCatSelect"></select>
-      </div>
-      <div class="field">
-        <label for="itemNoteInput">Mi szokott itt történni? (megjegyzés)</label>
-        <textarea id="itemNoteInput" placeholder="Pl. Sűrű üldözések, blokádok, gyorshajtás, RP események..."></textarea>
+    <div class="box">
+      <div class="hint">
+        <span id="statusText">Betöltés...</span>
+        <span id="resLabel">3072×3072</span>
       </div>
     </div>
-    <div class="modal-foot">
-      <button class="act" id="itemModalCancel" type="button">Mégse</button>
-      <button class="act primary" id="itemModalSave" type="button">Mentés</button>
-    </div>
-  </div>
+  </aside>
 </div>
 
 <script id="embedded-data" type="application/json">[]</script>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const DEFAULT_VIEWER_MODE = false;
-
 const CATEGORIES = [
   { id: 'lezaras_akt',   label: 'Aktuális lezárások',        color: '#ff4d4d', checked: true },
   { id: 'lezaras_terv',  label: 'Tervezett lezárások',       color: '#ff9f1c', checked: true },
@@ -276,29 +262,10 @@ gridGroup.addTo(map);
 map.fitBounds(bounds);
 
 const mapWrap = document.getElementById('mapWrap');
-const mapEl = document.getElementById('map');
 const sharpToggle = document.getElementById('sharpToggle');
 sharpToggle.addEventListener('change', () => {
   mapWrap.classList.toggle('sharp', sharpToggle.checked);
   mapWrap.classList.toggle('smooth', !sharpToggle.checked);
-});
-
-document.querySelectorAll('input[name="base"]').forEach(radio => {
-  radio.addEventListener('change', () => {
-    const v = radio.value;
-    if (v === 'sat') mapEl.style.filter = 'brightness(0.72) contrast(1.15) saturate(0.85)';
-    else if (v === 'streets') mapEl.style.filter = 'contrast(1.08) saturate(1.1)';
-    else if (v === 'lv') mapEl.style.filter = 'hue-rotate(12deg) contrast(1.05)';
-    else mapEl.style.filter = 'none';
-  });
-});
-
-const catSelect = document.getElementById('itemCatSelect');
-CATEGORIES.forEach(cat => {
-  const opt = document.createElement('option');
-  opt.value = cat.id;
-  opt.textContent = cat.label;
-  catSelect.appendChild(opt);
 });
 
 const catState = Object.fromEntries(CATEGORIES.map(c => [c.id, c.checked]));
@@ -318,40 +285,8 @@ CATEGORIES.forEach(cat => {
   catListEl.appendChild(lbl);
 });
 
-function readEmbeddedItems() {
-  try {
-    const raw = document.getElementById('embedded-data')?.textContent || '[]';
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch { return []; }
-}
-
-function loadInitialItems() {
-  const embedded = readEmbeddedItems();
-  if (embedded.length) return embedded;
-  const localRaw = localStorage.getItem(STORAGE_KEY);
-  if (localRaw !== null) {
-    try {
-      const parsed = JSON.parse(localRaw);
-      if (Array.isArray(parsed)) return parsed;
-    } catch {}
-  }
-  return [];
-}
-
-let items = loadInitialItems();
-let viewerMode = DEFAULT_VIEWER_MODE;
+let items = [];
 const overlayLayer = L.layerGroup().addTo(map);
-
-function applyViewerMode() {
-  document.getElementById('appRoot').classList.toggle('viewer-only', viewerMode);
-  document.getElementById('modePill').textContent = viewerMode ? 'NÉZŐI' : 'SZERKESZTŐ';
-  document.getElementById('toggleViewerBtn').textContent = viewerMode
-    ? 'Szerkesztői mód bekapcsolása'
-    : 'Nézői mód (GitHub előnézet)';
-  if (viewerMode) setMode(null);
-  renderItems();
-}
 
 function esc(s) {
   return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -365,16 +300,12 @@ function typeLabel(t) {
   return t === 'rect' ? 'Téglalap zóna' : t === 'poly' ? 'Sokszög terület' : t === 'line' ? 'Sáv' : 'Pont';
 }
 
-function makePopupHtml(item, idx) {
+function makePopupHtml(item) {
   const cat = getCat(item.category);
   const noteText = (item.note || '').trim();
   const noteHtml = noteText
     ? `<div class="scpd-pop-note">${esc(noteText)}</div>`
     : `<div class="scpd-pop-note empty">Nincs megjegyzés, mi szokott itt történni.</div>`;
-  const actionsHtml = viewerMode ? '' : `
-    <div class="scpd-pop-btns">
-    </div>
-  `;
   return `
     <div class="scpd-pop-head">
       <span class="scpd-pop-bar" style="background:${cat.color}"></span>
@@ -386,22 +317,16 @@ function makePopupHtml(item, idx) {
     ${noteHtml}
     <div class="scpd-pop-body">
       <span class="scpd-pop-meta">${typeLabel(item.type)}</span>
-      ${actionsHtml}
     </div>
   `;
 }
 
-function saveLocal() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  document.getElementById('statusText').textContent = `Kész · ${items.length} elem`;
-}
-
 function renderItems() {
   overlayLayer.clearLayers();
-  items.forEach((item, idx) => {
+  items.forEach(item => {
     if (!catState[item.category]) return;
     const color = getCat(item.category).color;
-    const popupHtml = makePopupHtml(item, idx);
+    const popupHtml = makePopupHtml(item);
 
     if (item.type === 'pin') {
       L.circleMarker([item.lat, item.lng], {
@@ -415,237 +340,73 @@ function renderItems() {
       L.polygon(item.points, { color, weight: 2.5, fillColor: color, fillOpacity: 0.24 }).addTo(overlayLayer).bindPopup(popupHtml);
     }
   });
-  saveLocal();
+  document.getElementById('statusText').textContent = `Kész · ${items.length} elem`;
 }
 
-window.deleteItem = function(idx) {
-  if (viewerMode) return;
-  items.splice(idx, 1);
-  renderItems();
-};
-
-const modalBackdrop = document.getElementById('itemModalBackdrop');
-const modalTitleEl = document.getElementById('itemModalTitle');
-const titleInput = document.getElementById('itemTitleInput');
-const noteInput = document.getElementById('itemNoteInput');
-let pendingDraft = null, editingIndex = null;
-
-function openItemModal({ heading, title, category, note, draft = null, editIdx = null }) {
-  pendingDraft = draft;
-  editingIndex = editIdx;
-  modalTitleEl.textContent = heading;
-  titleInput.value = title || '';
-  catSelect.value = CATEGORIES.some(c => c.id === category) ? category : CATEGORIES[0].id;
-  noteInput.value = note || '';
-  modalBackdrop.classList.add('open');
-  setTimeout(() => titleInput.focus(), 20);
-}
-
-function closeItemModal() {
-  modalBackdrop.classList.remove('open');
-  pendingDraft = null;
-  editingIndex = null;
-}
-
-window.editItem = function(idx) {
-  if (viewerMode) return;
-  const item = items[idx];
-  if (!item) return;
-  openItemModal({
-    heading: 'Megjegyzés / adatok szerkesztése',
-    title: item.title,
-    category: item.category,
-    note: item.note || '',
-    editIdx: idx
-  });
-};
-
-document.getElementById('itemModalCancel').onclick = closeItemModal;
-document.getElementById('itemModalSave').onclick = () => {
-  const title = (titleInput.value || '').trim() || 'Névtelen jelölés';
-  const category = catSelect.value;
-  const note = (noteInput.value || '').trim();
-
-  if (editingIndex !== null && items[editingIndex]) {
-    items[editingIndex] = { ...items[editingIndex], title, category, note };
-  } else if (pendingDraft) {
-    items.push({ ...pendingDraft, title, category, note });
-  }
-  closeItemModal();
-  setMode(null);
-  renderItems();
-};
-
-let mode = null, draftPoints = [], draftShape = null, guideLine = null, rectStart = null, isDraggingRect = false;
-const badge = document.getElementById('modeBadge');
-
-function clearDrafts() {
-  draftPoints = [];
-  rectStart = null;
-  isDraggingRect = false;
-  if (draftShape) { map.removeLayer(draftShape); draftShape = null; }
-  if (guideLine) { map.removeLayer(guideLine); guideLine = null; }
-}
-
-function setMode(next) {
-  mode = next;
-  clearDrafts();
-  ['pin', 'line', 'rect', 'poly'].forEach(m => {
-    document.getElementById(m + 'Btn').classList.toggle('active', mode === m);
-  });
-  if (mode === 'pin') {
-    badge.textContent = 'Pont mód: kattints a térképre (ESC: mégse)';
-    badge.classList.add('show'); map.dragging.enable(); map.doubleClickZoom.enable();
-  } else if (mode === 'rect') {
-    badge.textContent = 'Téglalap mód: húzd ki a területet (ESC: mégse)';
-    badge.classList.add('show'); map.dragging.disable(); map.doubleClickZoom.enable();
-  } else if (mode === 'line' || mode === 'poly') {
-    badge.textContent = `${mode === 'line' ? 'Sáv' : 'Terület'} mód: kattints pontokra, dupla katt: mentés (ESC: mégse)`;
-    badge.classList.add('show'); map.dragging.enable(); map.doubleClickZoom.disable();
-  } else {
-    badge.classList.remove('show'); map.dragging.enable(); map.doubleClickZoom.enable();
-  }
-}
-
-document.getElementById('pinBtn').onclick  = () => setMode(mode === 'pin' ? null : 'pin');
-document.getElementById('lineBtn').onclick = () => setMode(mode === 'line' ? null : 'line');
-document.getElementById('rectBtn').onclick = () => setMode(mode === 'rect' ? null : 'rect');
-document.getElementById('polyBtn').onclick = () => setMode(mode === 'poly' ? null : 'poly');
-document.getElementById('toggleViewerBtn').onclick = () => { viewerMode = !viewerMode; applyViewerMode(); };
-
-document.getElementById('undoBtn').onclick = () => { items.pop(); renderItems(); };
-document.getElementById('clearBtn').onclick = () => {
-  if (!items.length || !confirm('Törlöd az összes lerakott elemet?')) return;
-  items = []; renderItems();
-};
-document.getElementById('resetLocalBtn').onclick = () => {
-  localStorage.removeItem(STORAGE_KEY);
-  items = readEmbeddedItems();
-  renderItems();
-};
-
-map.on('mousedown', e => {
-  if (mode !== 'rect' || viewerMode) return;
-  const pt = [e.latlng.lat, e.latlng.lng];
-  if (!rectStart) {
-    rectStart = pt;
-    isDraggingRect = true;
-    draftShape = L.rectangle([rectStart, rectStart], {
-      color: '#ffd166', weight: 2.5, dashArray: '6 4', fillColor: '#ffd166', fillOpacity: 0.22
-    }).addTo(map);
-    badge.textContent = 'Húzd a kívánt méretre, majd engedd el';
-  }
-});
-
-map.on('mousemove', e => {
-  if (viewerMode) return;
-  const pt = [e.latlng.lat, e.latlng.lng];
-  if (mode === 'rect' && rectStart && draftShape) {
-    draftShape.setBounds([rectStart, pt]);
-  } else if ((mode === 'line' || mode === 'poly') && draftPoints.length > 0) {
-    const last = draftPoints[draftPoints.length - 1];
-    if (!guideLine) {
-      guideLine = L.polyline([last, pt], { color: '#ffffff', weight: 1.5, dashArray: '4 6', opacity: 0.75 }).addTo(map);
-    } else {
-      guideLine.setLatLngs([last, pt]);
-    }
-  }
-});
-
-map.on('mouseup', e => {
-  if (mode !== 'rect' || !isDraggingRect || !rectStart || viewerMode) return;
-  isDraggingRect = false;
-  const endPt = [e.latlng.lat, e.latlng.lng];
-  if (Math.hypot(endPt[0] - rectStart[0], endPt[1] - rectStart[1]) > 12) {
-    openItemModal({
-      heading: 'Kijelölt téglalap mentése',
-      title: 'Kijelölt zóna',
-      category: 'lezaras_terv',
-      note: '',
-      draft: { type: 'rect', bounds: [rectStart, endPt] }
-    });
-  }
-});
-
-map.on('click', e => {
-  if (!mode || viewerMode) return;
-  const pt = [e.latlng.lat, e.latlng.lng];
-  if (mode === 'pin') {
-    openItemModal({
-      heading: 'Új pont mentése',
-      title: 'Új jelölés',
-      category: 'veszely',
-      note: '',
-      draft: { type: 'pin', lat: pt[0], lng: pt[1] }
-    });
-  } else if (mode === 'line' || mode === 'poly') {
-    draftPoints.push(pt);
-    if (!draftShape) {
-      draftShape = (mode === 'line' ? L.polyline : L.polygon)(draftPoints, {
-        color: '#ffd166', weight: 3.5, dashArray: '6 5', fillColor: '#ffd166', fillOpacity: 0.18
-      }).addTo(map);
-    } else {
-      draftShape.setLatLngs(draftPoints);
-    }
-    badge.textContent = `${mode === 'line' ? 'Sáv' : 'Terület'} mód: ${draftPoints.length} pont (dupla katt: mentés)`;
-  }
-});
-
-map.on('dblclick', e => {
-  if (viewerMode) return;
-  if (mode === 'line' && draftPoints.length >= 2) {
-    L.DomEvent.stop(e);
-    openItemModal({ heading: 'Új sáv mentése', title: 'Új sáv', category: 'lezaras_akt', note: '', draft: { type: 'line', points: draftPoints.slice() } });
-  } else if (mode === 'poly' && draftPoints.length >= 3) {
-    L.DomEvent.stop(e);
-    openItemModal({ heading: 'Új terület mentése', title: 'Új terület', category: 'lakott', note: '', draft: { type: 'poly', points: draftPoints.slice() } });
-  }
-});
-
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    if (modalBackdrop.classList.contains('open')) closeItemModal();
-    else setMode(null);
-  }
-});
-
-document.getElementById('saveHtmlBtn').onclick = () => {
-  const safeJson = JSON.stringify(items, null, 2).replace(/<\/script>/gi, '<\\/script>');
-  const docHtml = '<!doctype html>\n' + document.documentElement.outerHTML;
-  const updatedHtml = docHtml.replace(
-    /<script id="embedded-data" type="application\/json">[\s\S]*?<\/script>/i,
-    `<script id="embedded-data" type="application/json">\n${safeJson}\n<\/script>`
-  );
-  const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'terkep.html';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-};
-
-document.getElementById('exportBtn').onclick = () => {
-  const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'terkep-elemek.json';
-  a.click();
-};
-
-const importFile = document.getElementById('importFile');
-document.getElementById('importBtn').onclick = () => importFile.click();
-importFile.addEventListener('change', async () => {
-  const file = importFile.files?.[0];
-  if (!file) return;
+function readFallbackItems() {
   try {
-    const parsed = JSON.parse(await file.text());
-    if (!Array.isArray(parsed)) throw new Error();
-    items = parsed; renderItems();
-  } catch { alert('Nem sikerült beolvasni a JSON fájlt.'); }
-  finally { importFile.value = ''; }
-});
+    const embedded = JSON.parse(document.getElementById('embedded-data')?.textContent || '[]');
+    if (Array.isArray(embedded) && embedded.length) return embedded;
+  } catch {}
+  try {
+    const local = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (Array.isArray(local)) return local;
+  } catch {}
+  return [];
+}
 
-applyViewerMode();
+function runLoadingAnimation(total) {
+  return new Promise(resolve => {
+    const bar = document.getElementById('loaderBar');
+    const pct = document.getElementById('loaderPct');
+    const count = document.getElementById('loaderCount');
+    const sub = document.getElementById('loaderSub');
+    const overlay = document.getElementById('loaderOverlay');
+
+    const duration = 1600; // gyors, kb. 1.6 mp
+    const start = performance.now();
+
+    function frame(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      // Könnyed lassítás a végén
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const percent = Math.round(eased * 100);
+      const current = total > 0 ? Math.max(1, Math.round(eased * total)) : 0;
+
+      bar.style.width = percent + '%';
+      pct.textContent = percent + '%';
+      count.textContent = `${current}/${total} betöltött elem`;
+
+      if (progress < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        sub.textContent = 'Kész!';
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          resolve();
+        }, 220);
+      }
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
+async function init() {
+  try {
+    const res = await fetch('./terkep-elemek.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    items = Array.isArray(data) ? data : readFallbackItems();
+  } catch (err) {
+    console.warn('JSON automatikus betöltés sikertelen, fallback aktív:', err);
+    items = readFallbackItems();
+  }
+
+  renderItems();
+  await runLoadingAnimation(items.length);
+}
+
+init();
 </script>
 </body>
 </html>
