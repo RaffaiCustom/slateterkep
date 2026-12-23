@@ -100,6 +100,45 @@
     image-rendering:auto;
   }
 
+  /* Spotify-stílusú háttérzene kártya */
+  #ytPlayerCard{
+    position:fixed;left:14px;bottom:14px;z-index:2200;
+    width:320px;max-width:calc(100vw - 332px);
+    background:rgba(14,22,34,.92);
+    border:1px solid rgba(77,163,255,.35);
+    border-radius:14px;padding:10px 12px;
+    box-shadow:0 16px 40px rgba(0,0,0,.55);
+    backdrop-filter:blur(10px);
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .yt-top{display:flex;align-items:center;gap:10px}
+  .yt-cover{
+    width:46px;height:46px;border-radius:8px;object-fit:cover;flex:none;
+    border:1px solid rgba(255,255,255,.15);background:#0c141f;
+  }
+  .yt-meta{min-width:0;flex:1}
+  .yt-title{
+    font-size:12px;font-weight:700;color:var(--text);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .yt-artist{font-size:10.5px;color:var(--muted)}
+  .yt-btn{
+    width:34px;height:34px;border-radius:999px;border:none;cursor:pointer;
+    background:#1db954;color:#07120c;font-weight:900;font-size:13px;flex:none;
+    display:grid;place-items:center;transition:.15s transform,.15s filter;
+  }
+  .yt-btn:hover{transform:scale(1.05);filter:brightness(1.08)}
+  .yt-controls{display:flex;align-items:center;gap:8px}
+  .yt-mute{
+    background:var(--panel2);color:var(--text);border:1px solid var(--line);
+    border-radius:6px;padding:3px 7px;font-size:10.5px;font-weight:600;cursor:pointer;
+  }
+  .yt-vol{flex:1;accent-color:#1db954;cursor:pointer;height:4px}
+  .yt-val{font-size:10.5px;color:var(--muted);min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+  .yt-hint{font-size:10px;color:#8fb8e6;display:none}
+  .yt-hint.show{display:block}
+  #ytIframeHost{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px}
+
   /* Animált betöltőképernyő */
   #loaderOverlay{
     position:fixed;inset:0;z-index:9999;
@@ -230,6 +269,30 @@
 
 <!-- Halvány kék-piros szirénafény a két szélen -->
 <div id="sirenEdges" aria-hidden="true"></div>
+
+<!-- Spotify-stílusú mini zenelejátszó -->
+<div id="ytPlayerCard" aria-label="Háttérzene lejátszó">
+  <div class="yt-top">
+    <img
+      class="yt-cover"
+      src="https://i.ytimg.com/vi/MZ0U41GNlnQ/hqdefault.jpg"
+      alt="VZS – RENDŐR BÁCSI, KÉREM borító"
+      referrerpolicy="no-referrer"
+    >
+    <div class="yt-meta">
+      <div class="yt-title">RENDŐR BÁCSI, KÉREM</div>
+      <div class="yt-artist">VZS · Spotify-nézet</div>
+    </div>
+    <button class="yt-btn" id="ytPlayBtn" type="button" title="Lejátszás / Szünet">▶</button>
+  </div>
+  <div class="yt-controls">
+    <button class="yt-mute" id="ytMuteBtn" type="button">Némít</button>
+    <input class="yt-vol" id="ytVolSlider" type="range" min="0" max="100" value="12" aria-label="Hangerő">
+    <span class="yt-val" id="ytVolVal">12%</span>
+  </div>
+  <div class="yt-hint" id="ytHint">Kattints bárhova vagy a ▶ gombra a hang indításához.</div>
+</div>
+<div id="ytIframeHost"></div>
 
 <!-- Animált betöltőképernyő -->
 <div id="loaderOverlay">
@@ -486,6 +549,107 @@ function runLoadingAnimation(total) {
   });
 }
 
+/* YouTube IFrame háttérzene (MZ0U41GNlnQ) */
+const YT_VIDEO_ID = 'MZ0U41GNlnQ';
+let ytPlayer = null;
+let ytReady = false;
+let ytPlaying = false;
+let desiredVolume = 12;
+
+const ytPlayBtn = document.getElementById('ytPlayBtn');
+const ytMuteBtn = document.getElementById('ytMuteBtn');
+const ytVolSlider = document.getElementById('ytVolSlider');
+const ytVolVal = document.getElementById('ytVolVal');
+const ytHint = document.getElementById('ytHint');
+
+function syncVolumeUi() {
+  ytVolSlider.value = String(desiredVolume);
+  ytVolVal.textContent = desiredVolume + '%';
+  ytMuteBtn.textContent = desiredVolume === 0 ? 'Hang' : 'Némít';
+}
+
+function applyPlayerVolume() {
+  if (!ytPlayer || !ytReady) return;
+  if (desiredVolume === 0) {
+    ytPlayer.mute();
+  } else {
+    ytPlayer.unMute();
+    ytPlayer.setVolume(desiredVolume);
+  }
+}
+
+function tryStartMusic() {
+  if (!ytPlayer || !ytReady) return;
+  applyPlayerVolume();
+  ytPlayer.playVideo();
+}
+
+const tag = document.createElement('script');
+tag.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(tag);
+
+window.onYouTubeIframeAPIReady = function() {
+  ytPlayer = new YT.Player('ytIframeHost', {
+    videoId: YT_VIDEO_ID,
+    playerVars: {
+      autoplay: 1,
+      loop: 1,
+      playlist: YT_VIDEO_ID,
+      controls: 0,
+      rel: 0,
+      playsinline: 1
+    },
+    events: {
+      onReady: () => {
+        ytReady = true;
+        syncVolumeUi();
+        tryStartMusic();
+        setTimeout(() => {
+          if (!ytPlaying) ytHint.classList.add('show');
+        }, 1200);
+      },
+      onStateChange: (ev) => {
+        if (ev.data === YT.PlayerState.PLAYING) {
+          ytPlaying = true;
+          ytPlayBtn.textContent = '❚❚';
+          ytHint.classList.remove('show');
+        } else if (ev.data === YT.PlayerState.PAUSED || ev.data === YT.PlayerState.ENDED) {
+          ytPlaying = false;
+          ytPlayBtn.textContent = '▶';
+        }
+      }
+    }
+  });
+};
+
+ytPlayBtn.addEventListener('click', () => {
+  if (!ytPlayer || !ytReady) return;
+  if (ytPlaying) ytPlayer.pauseVideo();
+  else tryStartMusic();
+});
+
+ytMuteBtn.addEventListener('click', () => {
+  if (desiredVolume > 0) {
+    ytMuteBtn.dataset.prevVol = String(desiredVolume);
+    desiredVolume = 0;
+  } else {
+    desiredVolume = Number(ytMuteBtn.dataset.prevVol || 12) || 12;
+  }
+  syncVolumeUi();
+  applyPlayerVolume();
+});
+
+ytVolSlider.addEventListener('input', () => {
+  desiredVolume = Number(ytVolSlider.value);
+  syncVolumeUi();
+  applyPlayerVolume();
+  if (desiredVolume > 0 && !ytPlaying) tryStartMusic();
+});
+
+document.addEventListener('pointerdown', () => {
+  if (ytReady && !ytPlaying) tryStartMusic();
+}, { once: true });
+
 async function init() {
   try {
     const res = await fetch('./terkep-elemek.json?t=' + Date.now(), { cache: 'no-store' });
@@ -499,6 +663,7 @@ async function init() {
 
   renderItems();
   await runLoadingAnimation(items.length);
+  tryStartMusic();
 }
 
 init();
