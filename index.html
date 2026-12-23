@@ -156,6 +156,11 @@
     <div id="map"></div>
     <div class="badge" id="modeBadge"></div>
     <div class="quick-tools editor-ui">
+      <button class="qbtn" id="pinBtn" title="Pont lerakása">📍</button>
+      <button class="qbtn" id="lineBtn" title="Sáv/vonal rajzolása (dupla katt: kész)">📏</button>
+      <button class="qbtn" id="rectBtn" title="Téglalap rész kijelölése (húzás vagy 2 kattintás)">▭</button>
+      <button class="qbtn" id="polyBtn" title="Sokszög terület kijelölése (dupla katt: kész)">⬠</button>
+      <button class="qbtn" id="undoBtn" title="Utolsó elem törlése">↩</button>
     </div>
   </div>
 
@@ -172,7 +177,7 @@
         <div class="brand-title">SlateCity Rendőrség</div>
         <div class="brand-sub">Interaktív operatív térkép</div>
       </div>
-      <span class="pill" id="modePill">Nézői</span>
+      <span class="pill" id="modePill">SZERKESZTŐ</span>
     </div>
 
     <div class="box">
@@ -185,8 +190,32 @@
     </div>
 
     <div class="layers-scroll" id="categoryList">
-      <div class="box-title">Amennyiben nem tölti be a jelölőket kattints egy "Kategóriára"</div>
+      <div class="box-title">Kategóriák / Jelölők</div>
     </div>
+
+    <div class="box">
+      <div class="actions-wide editor-ui">
+        <button class="act primary" id="saveHtmlBtn">Mentés HTML-be (GitHub-kész)</button>
+      </div>
+      <div class="actions editor-ui">
+        <button class="act" id="exportBtn">Export JSON</button>
+        <button class="act" id="importBtn">Import JSON</button>
+      </div>
+      <div class="actions editor-ui">
+        <button class="act" id="clearBtn">Összes törlése</button>
+        <button class="act" id="resetLocalBtn">Gyorsítótár vissza</button>
+      </div>
+      <div class="actions-wide">
+        <button class="act" id="toggleViewerBtn">Nézői mód (GitHub előnézet)</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+      <div class="hint">
+        <span id="statusText">Kész · 0 elem</span>
+        <span id="resLabel">3072×3072</span>
+      </div>
+    </div>
+  </aside>
+</div>
 
 <div class="modal-backdrop" id="itemModalBackdrop">
   <div class="modal" role="dialog" aria-modal="true">
@@ -373,6 +402,8 @@ function makePopupHtml(item, idx) {
     : `<div class="scpd-pop-note empty">Nincs megjegyzés, mi szokott itt történni.</div>`;
   const actionsHtml = viewerMode ? '' : `
     <div class="scpd-pop-btns">
+      <button type="button" class="scpd-pop-edit" onclick="editItem(${idx})">Szerkesztés</button>
+      <button type="button" class="scpd-pop-del" onclick="deleteItem(${idx})">Törlés</button>
     </div>
   `;
   return `
